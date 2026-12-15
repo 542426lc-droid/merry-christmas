@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030b1c">
+<title>Merry Christmas</title>
+<link rel="icon" href="data:,">
+<style>
+  {{FONT_FACE}}
+{{STYLES}}</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="still" aria-hidden="true"></canvas>
+  <canvas id="world" tabindex="0" aria-label="3D 冰晶极光圣诞树。拖动或使用方向键旋转视角，加减键缩放，点击树顶星切换水豚照片星云与画廊，点击冰晶球或礼盒探索惊喜，按 Esc 收起。" hidden></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="code-texture" aria-hidden="true" inert><div class="code-plane"><div class="code-scroll"></div></div></div>
+  <header class="hero-title" aria-label="贺卡标题">
+    <div class="hero-eyebrow" lang="en">WINTER SYMPHONY · 2026</div>
+    <h1 lang="en"><span class="ink">Merry Christmas</span><span class="silver-stroke" aria-hidden="true"></span></h1>
+    <span class="hero-rule" aria-hidden="true"></span>
+    <div class="hero-sub" lang="en">ICE CRYSTAL AURORA</div>
+  </header>
+  <div id="card-greeting" class="card-greeting" hidden></div>
+  <button id="gesture" class="sound gesture" type="button" aria-label="开启摄像头手势控制" aria-pressed="false" title="开启摄像头手势控制">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11.5V6.5a1.5 1.5 0 0 0-3 0V10M15 10V4.5a1.5 1.5 0 0 0-3 0V10M12 10V5.5a1.5 1.5 0 0 0-3 0V11M9 11V8.5a1.5 1.5 0 0 0-3 0v5.8c0 3.7 2.8 6.7 6.5 6.7h1.2c2.9 0 5.3-2.4 5.3-5.3v-4.2a1.5 1.5 0 0 0-3 0"/></svg>
+  </button>
+  <button id="customize" class="sound customize" type="button" aria-label="定制贺卡与上传照片" title="定制贺卡与上传照片">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3Z"/><path d="M5 17l.9 2.1L8 20l-2.1.9L5 23l-.9-2.1L2 20l2.1-.9L5 17ZM19 14l.7 1.6L21.3 16l-1.6.7L19 18.3l-.7-1.6L16.7 16l1.6-.7L19 14Z"/></svg>
+  </button>
+  <button id="shot" class="sound shot" type="button" aria-label="一键保存高清截图" title="一键保存高清截图">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h2l1.2-1.8a1 1 0 0 1 .8-.4h3a1 1 0 0 1 .8.4L15.5 6h2A2.5 2.5 0 0 1 20 8.5v9A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5v-9Z"/><circle cx="12" cy="13" r="3.4"/></svg>
+  </button>
+  <button id="replay" class="sound replay" type="button" aria-label="重播开场" title="重播开场" disabled>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M5.3 10a7.4 7.4 0 1 1 .9 7.1M5.1 5.7v4.6h4.6"/></svg>
+  </button>
+  <button id="sound" class="sound" type="button" aria-label="点此开启音乐" aria-pressed="false">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9h4l5-4v14l-5-4H3z"/><path class="playing" d="M16 8c2 2 2 6 0 8m3-11c3 4 3 10 0 14"/><path class="muted" d="m16.5 9 5 6m0-6-5 6"/>
+    </svg>
+    <span class="sound-message" aria-hidden="true">点此开启音乐</span>
+  </button>
+  <aside id="gesture-dock" class="gesture-dock" aria-label="手势识别预览" hidden>
+    <div class="gesture-head">
+      <span class="gesture-dot" aria-hidden="true"></span>
+      <span id="gesture-label" class="gesture-label">正在准备手势模型…</span>
+      <button id="gesture-close" class="gesture-close" type="button" aria-label="关闭手势控制">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 5 10 10M15 5 5 15"/></svg>
+      </button>
+    </div>
+    <div class="gesture-view">
+      <video id="gesture-video" autoplay playsinline muted></video>
+      <canvas id="gesture-canvas" width="320" height="240"></canvas>
+    </div>
+    <div class="gesture-guide">✊归树 · 🖐️三层画廊 · ✌️炸星河 · 👌捏合看图(左右晃切图) · 👋旋/缩</div>
+  </aside>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="drop-overlay" class="drop-overlay" aria-hidden="true" hidden>
+    <div class="drop-card">松开鼠标，将照片或背景音乐融入圣诞树</div>
+  </div>
+</main>
+<dialog id="photo-frame" aria-label="冰晶相框">
+  <section class="photo-surface">
+    <header class="photo-header">
+      <span class="photo-count" aria-live="polite"></span>
+      <svg class="photo-badge" aria-hidden="true" viewBox="0 0 24 24" fill="none">
+        <circle cx="11.5" cy="14" r="6.6" fill="#ffbe63" stroke="#fff3d6" stroke-width="1.15"/>
+        <path d="M8.6 12.2c.6-1.4 1.9-2.2 3.4-2.2" stroke="#fff8e8" stroke-width="1.2" stroke-linecap="round" opacity=".82"/>
+        <path d="M11.6 7.3c.2-1.7 1.2-2.7 2.5-3.1" stroke="#b9f0d8" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M12.3 7.5c1.5-.8 3.2-.6 4.2.5-1.4.8-3 .9-4.2-.5Z" fill="#7be0c3"/>
+        <path d="M19.2 4.2 19.8 6l1.8.6-1.8.6-.6 1.8-.6-1.8-1.8-.6 1.8-.6.6-1.8Z" fill="#e6f7ff"/>
+      </svg>
+      <form method="dialog">
+        <button class="photo-close" type="submit" aria-label="关闭照片" autofocus>
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m5 5 10 10M15 5 5 15"/></svg>
+        </button>
+      </form>
+    </header>
+    <div class="photo-stage">
+      <button class="photo-nav prev" type="button" aria-label="上一张照片">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>
+      </button>
+      <div class="photo-picture"><img alt=""></div>
+      <button class="photo-nav next" type="button" aria-label="下一张照片">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg>
+      </button>
+    </div>
+  </section>
+</dialog>
+<dialog id="card-studio" aria-label="定制专属圣诞贺卡">
+  <section class="photo-surface studio-surface">
+    <header class="photo-header">
+      <span class="studio-title">定制专属圣诞贺卡</span>
+      <form method="dialog">
+        <button class="photo-close" type="submit" aria-label="关闭定制面板" autofocus>
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m5 5 10 10M15 5 5 15"/></svg>
+        </button>
+      </form>
+    </header>
+    <div class="studio-body">
+      <label class="studio-field">
+        <span>收件人署名（To）</span>
+        <input id="cfg-to" class="studio-input" type="text" maxlength="24" placeholder="例如：小美">
+      </label>
+      <label class="studio-field">
+        <span>主标题</span>
+        <input id="cfg-title" class="studio-input" type="text" maxlength="48" placeholder="Merry Christmas">
+      </label>
+      <label class="studio-field">
+        <span>底部祝福语</span>
+        <input id="cfg-msg" class="studio-input" type="text" maxlength="80" placeholder="例如：冬日安好，岁岁常欢愉">
+      </label>
+      <div class="studio-upload">
+        <input id="photo-upload" type="file" multiple accept="image/*" hidden>
+        <div class="studio-upload-row">
+          <button id="btn-upload-photos" class="studio-btn" type="button">选择本地照片（多选/拖入）</button>
+          <button id="btn-reset-photos" class="studio-btn" type="button" disabled>恢复默认水豚</button>
+        </div>
+        <div id="photo-status" class="studio-status">当前：默认 99 张水豚照片</div>
+        <div class="studio-divider"></div>
+        <input id="audio-upload" type="file" accept="audio/*" hidden>
+        <div class="studio-upload-row">
+          <button id="btn-upload-audio" class="studio-btn" type="button">替换背景音乐</button>
+          <button id="btn-reset-audio" class="studio-btn" type="button" disabled>恢复默认音乐</button>
+        </div>
+        <div id="audio-status" class="studio-status">当前：默认音乐（Christmas List）</div>
+      </div>
+      <label id="bloom-row" class="studio-check">
+        <span>桌面端电影辉光（Bloom）</span>
+        <input id="cfg-bloom" type="checkbox" checked>
+      </label>
+      <div class="studio-actions">
+        <button id="btn-copy-link" class="studio-btn" type="button">复制分享链接</button>
+        <button id="btn-export-html" class="studio-btn primary" type="button">导出单文件贺卡</button>
+      </div>
+      <div class="studio-tip">录屏演示：按 <kbd>D</kbd> 开启一镜自动运镜 · 点右上角手掌图标开启隔空手势控制</div>
+    </div>
+  </section>
+</dialog>
+<!--
+Three.js r180 · https://github.com/mrdoob/three.js
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Great Vibes · SIL Open Font License
+Copyright 2010 The Great Vibes Pro Project Authors (https://github.com/googlefonts/great-vibes)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+-->
+<script>{{ENGINE_SCRIPT}}</script>
+<script id="winter-recording" type="text/plain"{{AUDIO_MIME_ATTR}}>{{AUDIO_BASE64}}</script>
+<script>{{MUSIC_SCRIPT}}</script>
+<script>{{TYPEWRITER_SCRIPT}}</script>
+<script id="card-config" type="application/json">{{CARD_CONFIG}}</script>
+<script id="ornament-photos" type="application/json">{{ORNAMENT_PHOTOS}}</script>
+<script id="ornament-photo-credits" type="application/json">{{ORNAMENT_PHOTO_CREDITS}}</script>
+<script id="scene-main">{{SCENE_SCRIPT}}</script>
+</body>
+</html>

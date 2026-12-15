@@ -1,0 +1,14 @@
+{
+  "name": "merry-christmas",
+  "version": "1.0.0",
+  "description": "Merry Christmas interactive page — a 3D ice-crystal aurora Christmas tree card you can remix.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:scan": "node scripts/build.mjs --scan-photos",
+    "dev": "node scripts/preview.mjs"
+  }
+}
